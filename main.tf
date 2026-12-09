@@ -23,5 +23,15 @@ resource "azurerm_app_service_connection" "app_service_connections" {
       key_vault_id = secret_store.value.key_vault_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
