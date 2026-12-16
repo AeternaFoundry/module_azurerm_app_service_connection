@@ -61,10 +61,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_service_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.target_resource_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_connections : (
         v.client_type == null || (contains(["none", "dotnet", "java", "python", "go", "php", "ruby", "django", "nodejs", "springBoot"], v.client_type))
       )
     ])
-    error_message = "must be one of: none, dotnet, java, python, go, php, ruby, django, nodejs, springBoot"
+    error_message = "must be one of: \"none\", \"dotnet\", \"java\", \"python\", \"go\", \"php\", \"ruby\", \"django\", \"nodejs\", \"springBoot\""
   }
   validation {
     condition = alltrue([
@@ -80,7 +88,7 @@ EOT
         v.vnet_solution == null || (contains(["privateLink", "serviceEndpoint"], v.vnet_solution))
       )
     ])
-    error_message = "must be one of: privateLink, serviceEndpoint"
+    error_message = "must be one of: \"privateLink\", \"serviceEndpoint\""
   }
   validation {
     condition = alltrue([
@@ -88,7 +96,7 @@ EOT
         contains(["secret", "servicePrincipalSecret", "servicePrincipalCertificate", "systemAssignedIdentity", "userAssignedIdentity"], v.authentication.type)
       )
     ])
-    error_message = "must be one of: secret, servicePrincipalSecret, servicePrincipalCertificate, systemAssignedIdentity, userAssignedIdentity"
+    error_message = "must be one of: \"secret\", \"servicePrincipalSecret\", \"servicePrincipalCertificate\", \"systemAssignedIdentity\", \"userAssignedIdentity\""
   }
   validation {
     condition = alltrue([
@@ -138,6 +146,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
